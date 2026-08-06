@@ -1,26 +1,27 @@
-import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Compass } from "lucide-react";
+import { Link } from "react-router";
 
 export default function NotFound() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen flex flex-col"
-    >
-
-      
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col items-center justify-center">
-        <div className="max-w-5xl mx-auto relative px-4">
-          <div className="flex items-center justify-center min-h-[200px]">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">404</h1>
-              <p className="text-lg text-gray-600">Page Not Found</p>
-            </div>
-          </div>
-        </div>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Compass className="size-7" />
       </div>
-    </motion.div>
+      <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-primary">404</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">This page wandered off</h1>
+      <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
+        The page you're looking for doesn't exist — but the internship matchmaker is
+        still here, matching students to opportunities.
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Button asChild>
+          <Link to="/">Back to home</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/auth?role=candidate">Browse internships</Link>
+        </Button>
+      </div>
+    </main>
   );
 }

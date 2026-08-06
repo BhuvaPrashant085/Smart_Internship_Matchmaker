@@ -70,7 +70,10 @@ function Auth() {
             claimedRef.current = false; // allow retry with another role
             return;
           }
-          const home = resolveReturnTo(returnTo, role);
+          // Roles are sticky: navigate to the portal matching the actual role
+          // (handles a returning user who picked a different tab).
+          const destRole = (res.role ?? role) as RoleTab;
+          const home = resolveReturnTo(returnTo, destRole);
           navigate(home, { replace: true });
         } catch (e) {
           console.error(e);

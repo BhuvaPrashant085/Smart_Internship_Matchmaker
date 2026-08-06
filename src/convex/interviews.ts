@@ -341,43 +341,56 @@ export const listForIndustry = query({
           .withIndex("by_postedBy", (q) => q.eq("postedBy", userId))
           .collect();
 
-    const results = await Promise.all(
-      internships.flatMap(async (internship) => {
-        const apps = await ctx.db
-          .query("applications")
-          .withIndex("by_internship", (q) => q.eq("internshipId", internship._id))
-          .collect();
-        return Promise.all(
-          apps.map(async (app) => {
-            const interview = await ctx.db
-              .query("interviews")
-              .withIndex("by_application", (q) => q.eq("applicationId", app._id))
-              .first();
-            if (!interview) return null;
-            const profile = await ctx.db
-              .query("candidateProfiles")
-              .withIndex("by_user", (q) => q.eq("userId", app.candidateId))
-              .first();
-            return {
-              _id: interview._id,
-              applicationId: app._id,
-              internshipId: internship._id,
-              internshipTitle: internship.title,
-              candidateName: profile?.fullName ?? "Candidate",
-              mode: interview.mode,
-              status: interview.status,
-              proposedDate: interview.proposedDate ?? null,
-              confirmedAt: interview.confirmedAt ?? null,
-              timeSlot: interview.timeSlot ?? null,
-              meetingLink: interview.meetingLink ?? null,
-              notes: interview.notes ?? null,
-              decision: interview.decision ?? null,
-              matchScore: app.matchScore,
-            };
-          }),
-        );
-      }),
-    );
-    return results.filter((x): x is NonNullable<typeof x> => Boolean(x));
+    type Row = {
+      _id: string;
+      applicationId: string;
+      internshipId: string;
+      internshipTitle: string;
+      candidateName: string;
+      mode: string;
+      status: string;
+      proposedDate: number | null;
+      confirmedAt: number | null;
+      timeSlot: string | null;
+      meetingLink: string | null;
+      notes: string | null;
+      decision: string | null;
+      matchScore: number;
+    };
+    const results: Row[] = [];
+    for (const internship of internships) {
+      const apps = await ctx.db
+        .query("applications")
+        .withIndex("by_internship", (q) => q.eq("internshipId", internship._id))
+        .collect();
+      for (const app of apps) {
+        const interview = await ctx.db
+          .query("interviews")
+          .withIndex("by_application", (q) => q.eq("applicationId", app._id))
+          .first();
+        if (!interview) continue;
+        const profile = await ctx.db
+          .query("candidateProfiles")
+          .withIndex("by_user", (q) => q.eq("userId", app.candidateId))
+          .first();
+        results.push({
+          _id: interview._id,
+          applicationId: app._id,
+          internshipId: internship._id,
+          internshipTitle: internship.title,
+          candidateName: profile?.fullName ?? "Candidate",
+          mode: interview.mode,
+          status: interview.status,
+          proposedDate: interview.proposedDate ?? null,
+          confirmedAt: interview.confirmedAt ?? null,
+          timeSlot: interview.timeSlot ?? null,
+          meetingLink: interview.meetingLink ?? null,
+          notes: interview.notes ?? null,
+          decision: interview.decision ?? null,
+          matchScore: app.matchScore,
+        });
+      }
+    }
+    return results;
   },
 });

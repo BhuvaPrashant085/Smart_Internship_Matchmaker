@@ -72,32 +72,42 @@ export const listUsers = query({
   handler: async (ctx) => {
     await requireRole(ctx, "admin");
     const users = await ctx.db.query("users").take(300);
-    return await Promise.all(
-      users.map(async (u) => {
-        let extra: Record<string, unknown> = {};
-        if (u.role === "candidate") {
-          const p = await ctx.db
-            .query("candidateProfiles")
-            .withIndex("by_user", (q) => q.eq("userId", u._id))
-            .first();
-          extra = { profileComplete: p?.profileComplete ?? 0, fullName: p?.fullName ?? null };
-        } else if (u.role === "industry") {
-          const p = await ctx.db
-            .query("industryProfiles")
-            .withIndex("by_user", (q) => q.eq("userId", u._id))
-            .first();
-          extra = { companyName: p?.companyName ?? null };
-        }
-        return {
-          _id: u._id,
-          name: u.name ?? null,
-          email: u.email ?? null,
-          role: u.role ?? null,
-          createdAt: (u as any)._creationTime ?? null,
-          ...extra,
-        };
-      }),
-    );
+    type UserRow = {
+      _id: string;
+      name: string | null;
+      email: string | null;
+      role: string | null;
+      createdAt: number | null;
+      profileComplete?: number;
+      fullName?: string | null;
+      companyName?: string | null;
+    };
+    const rows: UserRow[] = [];
+    for (const u of users) {
+      const base: UserRow = {
+        _id: u._id,
+        name: u.name ?? null,
+        email: u.email ?? null,
+        role: u.role ?? null,
+        createdAt: (u as any)._creationTime ?? null,
+      };
+      if (u.role === "candidate") {
+        const p = await ctx.db
+          .query("candidateProfiles")
+          .withIndex("by_user", (q) => q.eq("userId", u._id))
+          .first();
+        rows.push({ ...base, profileComplete: p?.profileComplete ?? 0, fullName: p?.fullName ?? null });
+      } else if (u.role === "industry") {
+        const p = await ctx.db
+          .query("industryProfiles")
+          .withIndex("by_user", (q) => q.eq("userId", u._id))
+          .first();
+        rows.push({ ...base, companyName: p?.companyName ?? null });
+      } else {
+        rows.push(base);
+      }
+    }
+    return rows;
   },
 });
 
@@ -181,6 +191,7 @@ export const exportInternships = query({
           .withIndex("by_internship", (q) => q.eq("internshipId", i._id))
           .collect();
         return {
+          _id: i._id,
           title: i.title,
           company: i.companyName,
           sector: i.sector,
