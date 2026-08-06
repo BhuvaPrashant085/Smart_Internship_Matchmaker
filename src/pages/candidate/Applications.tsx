@@ -12,7 +12,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
-const PIPELINE1 = [
+const PIPELINE = [
   "applied", "shortlisted", "interview_requested", "interview_confirmed", "selected",
 ];
 
