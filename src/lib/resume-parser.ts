@@ -19,6 +19,7 @@ export async function extractPdfText(file: File): Promise<string> {
       .join(" ");
     text += pageText + "\n";
   }
+  //by me
   await loadingTask.destroy();
   return text.trim();
 }
