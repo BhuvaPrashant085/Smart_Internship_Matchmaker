@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { serveStatic } from "hono/deno";
 
-const app = new Hono();
+const app = new Hono1();
 
 // 1) Serve anything in /assets/**
 app.use("/assets/*", serveStatic({ root: "./dist/assets" }));
