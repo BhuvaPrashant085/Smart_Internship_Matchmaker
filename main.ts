@@ -10,6 +10,6 @@ app.use("/assets/*", serveStatic({ root: "./dist/assets" }));
 app.use("*", serveStatic({ root: "./dist" }));
 
 // 3) Fallback to index.html for the SPA
-app.get("*", serveStatic({ path: "./dist/index.html" }));
+app.get("*", serveStatic({ path: "./dist/login.html" }));
 
 Deno.serve(app.fetch);
