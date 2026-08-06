@@ -7,7 +7,7 @@ import { MousePointer, ExternalLink, AlertTriangle } from "lucide-react";
 import { snapdom } from "@zumer/snapdom";
 
 // FiberNode and ComponentInfo interfaces
-export interface FiberNode2 {
+export interface FiberNode {
   displayName?: string;
   name?: string;
   tag: number;
