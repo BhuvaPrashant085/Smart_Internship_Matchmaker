@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Home, LogOut } from "lucide-react";
 import { useNavigate } from "react-router";
 
-export function LogoDropdown() {
+export function LogoDropdown2() {
   const { isAuthenticated, signOut } = useAuth();
   const navigate = useNavigate();
 
