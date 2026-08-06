@@ -12,7 +12,12 @@ import "./index.css";
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
-const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
+const RegisterCandidate = lazy(() => import("./pages/RegisterCandidate.tsx"));
+const RegisterIndustry = lazy(() => import("./pages/RegisterIndustry.tsx"));
+const CandidatePortal = lazy(() => import("./pages/candidate/Portal.tsx"));
+const IndustryPortal = lazy(() => import("./pages/industry/Portal.tsx"));
+const AdminPortal = lazy(() => import("./pages/admin/Portal.tsx"));
+const InternshipDetail = lazy(() => import("./pages/InternshipDetail.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 
 // Simple loading fallback for route transitions
@@ -120,15 +125,52 @@ createRoot(document.getElementById("root")!).render(
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/auth" element={<AuthPage />} />
               <Route
-                path="/auth"
-                element={<AuthPage redirectAfterAuth="/dashboard" />}
-              />
-              <Route
-                path="/dashboard"
+                path="/register/candidate"
                 element={
                   <RequireAuth>
-                    <Dashboard />
+                    <RegisterCandidate />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/register/industry"
+                element={
+                  <RequireAuth>
+                    <RegisterIndustry />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/candidate"
+                element={
+                  <RequireAuth>
+                    <CandidatePortal />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/internship/:id"
+                element={
+                  <RequireAuth>
+                    <InternshipDetail />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/industry"
+                element={
+                  <RequireAuth>
+                    <IndustryPortal />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAuth>
+                    <AdminPortal />
                   </RequireAuth>
                 }
               />
