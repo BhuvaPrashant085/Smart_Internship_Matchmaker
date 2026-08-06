@@ -3,7 +3,7 @@
 // sent to Convex, where the AI engine normalizes it into skills.
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-
+// this is by me
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export async function extractPdfText(file: File): Promise<string> {
@@ -19,6 +19,7 @@ export async function extractPdfText(file: File): Promise<string> {
       .join(" ");
     text += pageText + "\n";
   }
+  //by me
   await loadingTask.destroy();
   return text.trim();
 }
